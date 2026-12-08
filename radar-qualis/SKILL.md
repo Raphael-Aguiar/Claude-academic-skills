@@ -46,6 +46,13 @@ Pública** (Resolução 02/2025: A1 100, A2 85, A3 75, A4 60, B1 35 pontos).
 Uma revista pode valer muito numa e nada na outra (RECIIS e Sustinere são
 A1 e A2 e não são consolidadas). O relatório e o `painel` mostram as duas.
 
+**Checar uma revista (o primeiro recurso a usar quando Raphael perguntar
+"essa revista é consolidada?").** `python -m tools journals checar "nome ou
+ISSN"` responde na hora, sem rede, para qualquer revista das bases locais
+(Scopus, Scimago, SciELO, Qualis): veredito, motivo, pendências, Qualis com
+os pontos e se é das áreas dele. No site, a mesma busca está em
+radar.sus.wiki.br/periodicos/checar/ (aceita `?q=` no endereço).
+
 **Filtro por área de interesse (ligado por padrão).** `recommend` e `painel`
 só consideram revistas que dialogam com as áreas de Raphael (saúde coletiva,
 políticas, atenção primária, saúde digital, educação, tecnologia e IA; lista
