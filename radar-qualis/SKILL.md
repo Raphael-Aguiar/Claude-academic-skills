@@ -14,39 +14,48 @@ APC, ISSN, percentil ou consolidação.**
 Tarefa DISTINTA da `pesquisa-academica` (que monta referências). Aqui a
 unidade é o periódico (ISSN), não o artigo.
 
-## ⚠️ Mudança de regime (o essencial — ler antes de operar)
+## ⚠️ Regras de 2025-2028 (o essencial — ler antes de operar)
 
-O **Qualis Periódicos acabou**. A lista de jan/2026 (quadriênio 2021-2024)
-foi a **última**; a CAPES não a atualizará mais. Para artigos publicados
-**até 2024**, o Qualis ainda classifica (retrospectivo). Para o que Raphael
-escrever **de 2025 em diante** (ciclo 2025-2028, avaliação em 2029), vale a
-**classificação do artigo** — e, na Área 22 (Saúde Coletiva), o operador
-prático é se o periódico é **consolidado**:
+Regras relidas nos documentos oficiais em 07/12/2026 (Documento de Área e
+ficha da Saúde Coletiva, de 02/05/2025; Documento Orientador de APCN, de
+19/06/2026). Relatório com tudo: Cockpit, `Relatórios/Novo sistema de
+avaliação da CAPES e os periódicos consolidados (07-12-2026)`.
 
-- **Porta A (bibliométrica)**: indexado em Scopus e/ou Web of Science com
-  indicador de impacto **≥ percentil 50** (Q1 ou Q2) em **pelo menos uma
-  categoria de indexação relacionada à Saúde Coletiva** (Public Health,
-  Epidemiology, Health Policy, Health Informatics, Medicine etc.).
-- **Porta B (SciELO)**: periódico da coleção **SciELO Saúde Pública** com
-  índice **h5 (Google Scholar) > percentil 60** da área.
+O **Qualis Periódicos acabou** para a CAPES: a lista 2021-2024 só classifica
+artigos publicados até 2024, e a CAPES não publica mais lista de revistas.
+Na Área 22 o que conta é se o periódico é **consolidado**:
 
-**Armadilha central (interdisciplinaridade)**: categoria só de Educação ou
-Ciência da Computação **não** cumpre a Porta A, por melhor que seja o
-percentil. Precisa de ≥1 categoria de **saúde** em Q1/Q2.
+- **Via Scopus ou Web of Science**: indexado em uma das bases, com
+  indicador de impacto **igual ou maior que o percentil 50** em pelo menos
+  uma área de indexação relacionada à Saúde Coletiva.
+- **Via SciELO**: coleção **SciELO Saúde Pública** com **h5 do Google
+  Scholar acima de 25** (o texto de 2025 fala em percentil 60, sem publicar
+  o universo; o de 2026 escreve "maior do que 25").
 
-**A pergunta mudou** de "qual o Qualis da revista?" para "a revista tem
-categoria de saúde em Q1/Q2 no Scopus/WoS, ou está na SciELO Saúde Pública
-com h5 competitivo?".
+O tooling devolve um **veredito em três estados**:
 
-## Dois cuidados de honestidade (invioláveis)
+| Veredito | Quando |
+|---|---|
+| `consolidado` | cumpre uma das vias em categoria de saúde |
+| `incerto` | depende de ponto que a área não definiu (percentil 50 só em Educação, Comunicação ou Computação; SciELO fora da coleção Saúde Pública com h5 acima de 25) ou de dado que falta (h5, percentil); também revista bem colocada mas com Qualis C |
+| `nao_consolidado` | não cumpre nenhuma via pelo que foi conferido |
 
-1. **Proxy**: o critério oficial é **CiteScore (Scopus)** ou **JIF (JCR)**;
-   o tooling usa o **quartil SJR (Scimago)** por categoria como *proxy*
-   (também derivado da Scopus, correlato mas não idêntico). Verdict
-   "consolidado" = **provável; confirmar no CiteScore** (scopus.com/sources).
-2. **Assimetria**: um verdict **negativo pela Porta A não é definitivo** — o
-   periódico pode cumprir via CiteScore/JIF real ou via WoS, que o tooling
-   não consulta. A categoria de saúde que casou é sempre mostrada.
+**Duas réguas, sempre lado a lado.** A consolidação é a régua da CAPES. O
+Qualis 2021-2024 continua valendo no **credenciamento do PPG em Saúde
+Pública** (Resolução 02/2025: A1 100, A2 85, A3 75, A4 60, B1 35 pontos).
+Uma revista pode valer muito numa e nada na outra (RECIIS e Sustinere são
+A1 e A2 e não são consolidadas). O relatório e o `painel` mostram as duas.
+
+## O que continua aproximado (dizer sempre)
+
+1. **Percentil**: o oficial é o do CiteScore (Scopus) ou do Fator de
+   Impacto (Web of Science). O tooling usa o **quartil SJR do Scimago**
+   (1º e 2º quartis valem como percentil 50 ou mais), salvo quando há
+   percentil oficial registrado (`registrar-percentil`), que vence.
+2. **Categorias de saúde**: nenhum documento da área diz quais categorias
+   contam. A lista `HEALTH_CATEGORIES` é curadoria do Radar.
+3. **Web of Science**: não é consultada. Revista fora da Scopus sai como
+   não consolidada com essa ressalva.
 
 ## Infraestrutura
 
@@ -62,8 +71,14 @@ com h5 competitivo?".
 python -m tools journals init-db
 python -m tools journals download-qualis          # XLSX Sucupira (legado)
 python -m tools journals ingest-qualis --arquivo data/journals/raw/qualis_2021_2024.xlsx
-python -m tools journals ingest-scimago-categorias --csv data/journals/raw/scimago_categorias_2025.csv  # Porta A
-python -m tools journals ingest-scielo-sp          # Porta B (coleção SciELO SP)
+python -m tools journals ingest-scimago-categorias --csv data/journals/raw/scimago_categorias_2025.csv  # quartis por categoria
+python -m tools journals ingest-scielo-sp          # coleção SciELO Saúde Pública
+python -m tools journals ingest-scopus --xlsx data/journals/raw/scopus_ext_list_Oct_2026.xlsx
+python -m tools journals download-scielo && python -m tools journals ingest-scielo-colecao
+python -m tools journals capturar-h5 --idioma pt -o data/journals/raw/h5_google_pt_AAAA-MM-DD.csv
+python -m tools journals ingest-h5 --csv data/journals/raw/h5_google_pt_AAAA-MM-DD.csv
+python -m tools journals recalcular                # reaplica as regras, sem rede
+python -m tools journals painel -o painel.md       # as duas réguas, base inteira
 python -m tools journals ingest-scimago --csv <CSV SJR>   # SJR geral (opcional)
 python -m tools journals seed-from-vault
 ```
@@ -105,7 +120,7 @@ Descoberta via OpenAlex /works → fontes; ∪ curados do vault; enriquece novos
 ISSNs cache-first (isso já calcula a **consolidação Área 22**). Ranqueia por
 consolidação (eixo dominante) + fit + APC + OA. **Nada é excluído por não
 ser consolidado** — a rota do destaque qualitativo permanece; periódicos
-fora da Porta A entram ranqueados e **sinalizados** (⚠️/❌).
+incertos ou não consolidados entram ranqueados e **sinalizados** (❓/❌).
 
 ### 3. Snapshots + fan-out Haiku (tempo de decisão, taxa, tipos aceitos)
 
@@ -128,23 +143,23 @@ Ler `finalistas.json` (que traz consolidação + evidência + Qualis legado).
 Escolher 5-7 com justificativa. Gravar `julgamento.json`:
 
 ```json
-{"aviso": "Chance de aceite é estimativa qualitativa; consolidação via SJR é proxy do CiteScore.",
+{"aviso": "Chance de aceite é estimativa qualitativa; o percentil vem do quartil do Scimago quando não há CiteScore registrado.",
  "shortlist": [{"issn_l": "...", "titulo": "...",
    "chance_estimada": "alta|média|baixa",
    "justificativa": "<fit temático e de tipo de estudo, citando dados de finalistas.json>",
-   "trade_offs": "<ex.: consolidado Porta A Q1 caro vs SciELO-SP gratuito nacional>"}]}
+   "trade_offs": "<ex.: consolidada no 1º quartil e cara vs consolidada pela via SciELO, nacional e sem taxa>"}]}
 ```
 
 Regras do julgamento:
-- Priorizar **consolidados** (Porta A Q1/Q2 ou Porta B). Um periódico
-  `sem_categoria_saude` (armadilha Educação/CS) só entra na shortlist se o
-  valor editorial justificar a **rota do destaque qualitativo** — e isso
-  deve ser dito explicitamente como aposta.
-- Para `nao_por_scimago` (saúde só em Q3/Q4 pelo SJR), recomendar **conferir
-  o CiteScore real no Scopus** antes de descartar — o proxy pode subestimar.
-- Considerar a **regra dos 4 produtos** (a avaliação docente tem referência
-  de ~4 produtos/quadriênio): não gastar uma vaga num periódico fora de porta.
-- Qualis 2021-2024 é retrospectivo — **não** usar como critério de submissão.
+- Priorizar **consolidadas**; entre elas, as de Qualis A, que servem às
+  duas réguas. Dizer sempre o veredito e os pontos de cada finalista.
+- **Incerta** só entra na shortlist com a incerteza dita em uma frase (o
+  que falta a área definir ou o dado que falta conferir).
+- **Não consolidada** com Qualis A serve só ao credenciamento: dizer isso
+  com todas as letras, nunca apresentar como boa escolha para o programa.
+- A ficha da área pede oito produtos por docente no quadriênio, seis com
+  docentes, discentes ou egressos do programa e cinco em autoria
+  qualificada: lembrar ao recomendar onde gastar um artigo bom.
 - Citar só dados do JSON (nada de APC/percentil de memória).
 
 ### 5. Relatório e destino
@@ -161,24 +176,30 @@ python -m tools journals report --finalistas finalistas.json --julgamento julgam
 ## Verificação manual que o tooling NÃO substitui
 
 Antes de submeter, confirmar no **Scopus Sources** (scopus.com/sources) o
-**CiteScore Percentile por categoria** (≥50% em categoria de saúde) ou, na
-Porta B, o **h5 no Google Scholar Metrics** vs. o percentil 60 da área.
-Percentis mudam todo ano (CiteScore atualiza em junho) — revalidar a cada
-ciclo de submissão.
+percentil do CiteScore na categoria de saúde e registrá-lo com
+`registrar-percentil` (fica guardado e passa a valer no veredito).
+Percentis mudam todo ano (o CiteScore sai em junho).
 
 ## Manutenção da base
 
 - Qualis 2021-2024: nunca re-ingerir (descontinuado).
 - Categorias Scimago + SJR: re-ingerir anualmente (junho).
-- Coleção SciELO SP: lista estável; re-ingerir se mudar.
+- Lista de fontes da Scopus: baixar o `ext_list_<mês>_<ano>.xlsx` de
+  elsevier.com/products/scopus/content e rodar `ingest-scopus` (a lista sai
+  algumas vezes por ano).
+- Coleções SciELO: `ingest-scielo-sp` (Saúde Pública) e `download-scielo`
+  + `ingest-scielo-colecao` (Brasil); re-ingerir uma vez por ano.
+- h5: `capturar-h5 --idioma pt` e `es`, revisar o CSV e `ingest-h5`; o
+  Google Scholar atualiza as métricas em julho.
+- Depois de qualquer ingestão: `recalcular`.
 - APC/DOAJ/métricas: `enrich --all` quando `status` acusar vencidos.
 
 ## Regras de honestidade (invioláveis)
 
 1. Todo dado no relatório traz fonte + data.
 2. Dado ausente = "não disponível". Proibido estimar percentil, APC, ISSN.
-3. Consolidação via SJR é **proxy** do CiteScore — sempre rotulada como tal;
-   verdict negativo pela Porta A **não é definitivo**.
+3. Percentil pelo Scimago é aproximação do CiteScore — sempre dito; a
+   Web of Science não é consultada.
 4. `import-extraction` rejeita trecho que não seja substring do snapshot.
 5. Chance de aceite: "estimativa qualitativa, não probabilidade".
-6. Periódico fora de porta é **sinalizado, nunca escondido**.
+6. Periódico incerto ou não consolidado é **sinalizado, nunca escondido**.
