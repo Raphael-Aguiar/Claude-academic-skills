@@ -46,6 +46,15 @@ Pública** (Resolução 02/2025: A1 100, A2 85, A3 75, A4 60, B1 35 pontos).
 Uma revista pode valer muito numa e nada na outra (RECIIS e Sustinere são
 A1 e A2 e não são consolidadas). O relatório e o `painel` mostram as duas.
 
+**Filtro por área de interesse (ligado por padrão).** `recommend` e `painel`
+só consideram revistas que dialogam com as áreas de Raphael (saúde coletiva,
+políticas, atenção primária, saúde digital, educação, tecnologia e IA; lista
+em `tools/journals/pesos.yaml`, `areas_de_interesse`). Revista de outra área
+aparece só quando a busca daquele tema a encontra, com a flag "fora das suas
+áreas habituais": dizer isso na shortlist. `--todas-as-areas` desliga. Se
+Raphael disser que uma revista ou área deve entrar ou sair, ajustar a lista
+(ou `sempre`/`nunca` por ISSN-L) e rodar `recalcular`.
+
 ## O que continua aproximado (dizer sempre)
 
 1. **Percentil**: o oficial é o do CiteScore (Scopus) ou do Fator de
