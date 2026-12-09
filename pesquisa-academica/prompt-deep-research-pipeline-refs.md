@@ -95,7 +95,7 @@ Cada referência deve ser avaliada em três dimensões independentes:
 
 ### Restrições e contexto técnico
 
-- Meu ambiente de trabalho é Linux Mint + Obsidian (vault de escrita com arquivos .md) + Git para versionamento
+- Meu ambiente de trabalho é Linux Mint + Obsidian (pasta de escrita com arquivos .md) + Git para versionamento
 - Tenho acesso a: Claude (API + Desktop + web), ChatGPT Plus, Perplexity Pro, Gemini Advanced, scite.ai
 - Tenho acesso institucional ao Portal CAPES para periódicos paywalled
 - Uso Markdown como formato de trabalho; a conversão para Word/PDF é feita no final

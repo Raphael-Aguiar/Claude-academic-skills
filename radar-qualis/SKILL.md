@@ -3,7 +3,7 @@
 **Versão**: 2.0 (2026-07-14) · **Status**: Ativa
 
 **Radar Qualis** é o nome do sistema (assim que Raphael o chama). Dado um
-manuscrito, uma semente do vault ou um tema/abstract, produz uma
+manuscrito, uma semente da Wiki ou um tema/abstract, produz uma
 **shortlist ranqueada e justificada de periódicos para submissão** pelo critério
 **VIGENTE** da CAPES (ciclo 2025-2028), combinando consolidação Área 22,
 aderência temática, tipo de estudo, APC, open access, tempo até 1ª decisão,
@@ -132,7 +132,7 @@ Subagente Sonnet lê o manuscrito/semente/tema e devolve APENAS:
 python -m tools journals recommend --perfil perfil.json --top 12 -o finalistas.json
 ```
 
-Descoberta via OpenAlex /works → fontes; ∪ curados do vault; enriquece novos
+Descoberta via OpenAlex /works → fontes; ∪ curados da Wiki; enriquece novos
 ISSNs cache-first (isso já calcula a **consolidação Área 22**). Ranqueia por
 consolidação (eixo dominante) + fit + APC + OA. **Nada é excluído por não
 ser consolidado** — a rota do destaque qualitativo permanece; periódicos

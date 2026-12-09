@@ -14,7 +14,7 @@ Princípios de escrita acadêmica didática independentes de editora, periódico
 
 ## Regras de casa (não são o default do modelo)
 
-- **Pobreza intencional de adjetivos** com abundância de dados, números e referências (regra do vault + Manual Atheneu).
+- **Pobreza intencional de adjetivos** com abundância de dados, números e referências (regra da Wiki + Manual Atheneu).
 - Escrever para o **público-alvo do projeto** (gestor, clínico, estudante — ver SKILL.md do projeto), que não é especialista no tema.
 - Exemplos: preferir **casos reais e brasileiros** (instituições, sistemas, políticas nomeadas) a hipotéticos genéricos.
 
