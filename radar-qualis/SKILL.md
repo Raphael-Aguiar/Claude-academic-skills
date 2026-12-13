@@ -1,6 +1,6 @@
 # Skill: radar-qualis — Radar Qualis (recomendação de periódicos para submissão)
 
-**Versão**: 2.0 (2026-07-14) · **Status**: Ativa
+**Versão**: 2.1 (2026-12-13; busca pelo tema, banco único e rotina) · 2.0 (2026-07-14) · **Status**: Ativa
 
 **Radar Qualis** é o nome do sistema (assim que Raphael o chama). Dado um
 manuscrito, uma semente da Wiki ou um tema/abstract, produz uma
@@ -76,8 +76,20 @@ Raphael disser que uma revista ou área deve entrar ou sair, ajustar a lista
 ## Infraestrutura
 
 - CLI: `cd ~/bin/escrita-tooling && .venv/bin/python -m tools journals <cmd>`
-- Base local: `data/journals/periodicos.db` (SQLite). `status` mostra
-  contagens (incl. consolidados) e registros vencidos.
+- **Banco único na VPS** (desde 13/12/2026): `data/journals/periodicos.db` da
+  VPS, o mesmo que o site radar.sus.wiki.br lê. Em outra máquina o comando
+  se encaminha sozinho para lá (copia os arquivos de entrada, roda e traz os
+  de saída); não existe mais banco no pc-casa. `status` mostra contagens
+  (incl. consolidados) e registros vencidos.
+- **Toda recomendação vai para o site**: `recommend` grava a versão sem
+  julgamento em `data/journals/relatorios/` (radar.sus.wiki.br/recomendacoes,
+  regenerado de hora em hora) e `report` com julgamento sobrescreve o mesmo
+  arquivo.
+- **Rotina agendada** (cron da VPS, 15/01 e 15/07, check no Healthchecks):
+  `rotina` carrega a edição nova do Scimago, renova os dados vencidos e
+  recalcula. `faxina` reaplica as correções de dados conhecidas.
+- O OpenAlex limita a busca sem chave (cerca de 100 por dia por IP); cada
+  recomendação gasta de 2 a 4 buscas. Com chave, `OPENALEX_API_KEY` no `.env`.
 - Cache = o banco (TTLs por família). Qualis 2021-2024, categorias Scimago e
   coleção SciELO SP são **estáticos** (ingestão anual/única).
 
@@ -121,10 +133,18 @@ junho.)
 Subagente Sonnet lê o manuscrito/semente/tema e devolve APENAS:
 
 ```json
-{"tema": "<1 frase>", "tipo_de_estudo": "<original|revisão|ensaio|protocolo|relato de experiência|...>",
+{"titulo": "<nome curto do artigo, vira o título no site>",
+ "tema": "<1 frase>", "tipo_de_estudo": "<original|revisão|ensaio|protocolo|relato de experiência|...>",
  "populacao": "<ou null>", "idioma_manuscrito": "<pt|en|...>",
- "keywords_en": ["5 a 8 termos de busca em inglês"]}
+ "keywords_en": ["5 a 8 termos de busca em inglês, do mais ao menos central"],
+ "keywords_pt": ["4 a 6 termos em português, se o manuscrito for em português"]}
 ```
+
+As palavras-chave se buscam duas a duas: cada termo deve fazer sentido
+combinado com qualquer outro (nada de termo genérico como "method"). Com
+`keywords_pt`, as revistas brasileiras do tema aparecem pela busca (no teste
+de 13/12/2026, 6 das 8 revistas do caso do Internato Rural entraram entre as
+12 primeiras, contra 5 sem elas).
 
 ### 2. Candidatos + dados verificados (determinístico)
 
@@ -132,9 +152,13 @@ Subagente Sonnet lê o manuscrito/semente/tema e devolve APENAS:
 python -m tools journals recommend --perfil perfil.json --top 12 -o finalistas.json
 ```
 
-Descoberta via OpenAlex /works → fontes; ∪ curados da Wiki; enriquece novos
-ISSNs cache-first (isso já calcula a **consolidação Área 22**). Ranqueia por
-consolidação (eixo dominante) + fit + APC + OA. **Nada é excluído por não
+Descoberta via OpenAlex /works (palavras-chave duas a duas, só revistas,
+desde 2016) → revistas que publicam o tema; ∪ revistas da base cujos tópicos
+cobrem as palavras-chave; ∪, para manuscrito em português, as gerais da
+Saúde Coletiva brasileira. Lista de curadoria não entra só por estar na
+lista. Enriquece novos ISSNs cache-first (isso já calcula a **consolidação
+Área 22**). Ranqueia por aderência ao tema (0,40) + consolidação (0,35) +
+APC + idioma + OA (desde 13/12/2026). **Nada é excluído por não
 ser consolidado** — a rota do destaque qualitativo permanece; periódicos
 incertos ou não consolidados entram ranqueados e **sinalizados** (❓/❌).
 
@@ -199,7 +223,8 @@ Percentis mudam todo ano (o CiteScore sai em junho).
 ## Manutenção da base
 
 - Qualis 2021-2024: nunca re-ingerir (descontinuado).
-- Categorias Scimago + SJR: re-ingerir anualmente (junho).
+- Categorias Scimago + SJR: a `rotina` de julho faz sozinha (baixa o
+  parquet do sjrdata e ingere).
 - Lista de fontes da Scopus: baixar o `ext_list_<mês>_<ano>.xlsx` de
   elsevier.com/products/scopus/content e rodar `ingest-scopus` (a lista sai
   algumas vezes por ano).
@@ -208,7 +233,8 @@ Percentis mudam todo ano (o CiteScore sai em junho).
 - h5: `capturar-h5 --idioma pt` e `es`, revisar o CSV e `ingest-h5`; o
   Google Scholar atualiza as métricas em julho.
 - Depois de qualquer ingestão: `recalcular`.
-- APC/DOAJ/métricas: `enrich --all` quando `status` acusar vencidos.
+- APC/DOAJ/métricas: a `rotina` de janeiro e julho renova os vencidos;
+  fora dela, `enrich --all`.
 
 ## Regras de honestidade (invioláveis)
 
