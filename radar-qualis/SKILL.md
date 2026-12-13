@@ -122,7 +122,7 @@ junho.)
 |---|---|---|
 | Perfil do manuscrito | **Sonnet** (subagente) | 1 chamada, JSON estruturado |
 | Coleta de APIs + consolidação | **nenhum LLM** | `recommend`/`enrich` (Python) |
-| Extração de páginas de editora | **Haiku** (fan-out, 1/snapshot) | Agent tool ou Workflow |
+| Extração das instruções aos autores | **Sonnet** (lotes de ~50 revistas) ou Antigravity | `extracao_instrucoes.md`, conferida por substring |
 | Julgamento final de fit | **modelo da sessão** (Fable/Opus) | 1 análise sobre ≤12 finalistas |
 | Re-varredura em massa (opcional) | Ollama local | `tools/journals/llm.py` |
 
@@ -162,20 +162,52 @@ APC + idioma + OA (desde 13/12/2026). **Nada é excluído por não
 ser consolidado** — a rota do destaque qualitativo permanece; periódicos
 incertos ou não consolidados entram ranqueados e **sinalizados** (❓/❌).
 
-### 3. Snapshots + fan-out Haiku (tempo de decisão, taxa, tipos aceitos)
+### 3. Instruções aos autores (taxa, prazo, tipos aceitos)
+
+Desde 13/12/2026 (melhoria 3 da revisão de 07/12/2026) o Radar lê a página
+de **instruções aos autores**, não a página inicial: SciELO pelo acrônimo,
+endereço que a revista declarou ao DOAJ, padrões de MDPI, Frontiers, PLOS e
+OJS, e o link "instruções aos autores" da página inicial. As revistas das
+áreas de interesse já foram lidas uma vez; para finalista ainda sem leitura:
 
 ```bash
-python -m tools journals snapshot --finalistas finalistas.json
+python -m tools journals instrucoes --issn <ISSN> [--issn ...] --trechos <pasta>
 ```
 
-Para cada snapshot novo, lançar 1 subagente **Haiku** com o prompt-padrão
-(dado não explícito → null; valor exige trecho LITERAL — validado por
-substring). O orquestrador preenche `issn_l`/`url` deterministicamente.
+SAGE e Taylor & Francis não são tentadas; Springer/BMC, Elsevier, Wiley e
+OUP respondem com bloqueio anti-robô. Bloqueio **não se contorna**: fica
+`instrucoes_status = "não lida: ..."`, e o relatório manda conferir à mão.
+
+Para cada arquivo de `<pasta>` (só os trechos com palavras de taxa, prazo e
+tipos), um subagente **Sonnet** (ou o Antigravity, em lote) segue
+`tools/journals/extracao_instrucoes.md` e devolve JSON com valor, trecho
+literal e endereço por campo. Depois:
 
 ```bash
 python -m tools journals import-extraction --arquivo extracoes.json
-python -m tools journals recommend --perfil perfil.json --top 12 -o finalistas.json  # re-rank (cache)
 ```
+
+A importação recusa trecho que não seja substring da página guardada e grava
+o trecho junto (`tipos_trecho`, `tempo_trecho`, `taxa_trecho`,
+`apc_pagina_trecho`). A taxa lida na página (`apc_pagina_valor`) vence a do
+DOAJ na consulta abaixo e aparece na página da revista no site.
+
+### 3b. "Melhor Qualis que aceita este tipo de artigo"
+
+Pergunta que Raphael fez duas vezes (24/11/2026 e 01/12/2026). Quando o
+tipo de estudo não é artigo original (relato de experiência, ensaio,
+comunicação breve, protocolo...), rodar também:
+
+```bash
+python -m tools journals melhor-qualis --tipo relato-de-experiencia --palavras "health information systems,dashboard" -o escada.md
+```
+
+Filtra as revistas das áreas de interesse, do A1 ao B1 no Qualis 2021-2024,
+cujos tipos lidos na página aceitam o tipo pedido; ordena pelo estrato,
+depois pelo veredito de consolidação, e põe lado a lado Qualis (pontos),
+veredito, quartil, SJR, h5, taxa e prazo, com o trecho literal e o link.
+Diz quantas revistas ficaram de fora por não ter os tipos lidos. Opções:
+`--so-consolidadas`, `--estrato-minimo`, `--todas-as-areas`, `--json`.
 
 ### 4. Julgamento de fit (modelo da sessão — NUNCA delegar a modelo barato)
 
@@ -232,6 +264,9 @@ Percentis mudam todo ano (o CiteScore sai em junho).
   + `ingest-scielo-colecao` (Brasil); re-ingerir uma vez por ano.
 - h5: `capturar-h5 --idioma pt` e `es`, revisar o CSV e `ingest-h5`; o
   Google Scholar atualiza as métricas em julho.
+- Revistas do Qualis 2021-2024 da Saúde Coletiva (A1 a B1) que ainda não
+  estão na base: `ampliar --auditoria <csv>` (só as das áreas de interesse;
+  feito em 13/12/2026, 344 entraram).
 - Depois de qualquer ingestão: `recalcular`.
 - APC/DOAJ/métricas: a `rotina` de janeiro e julho renova os vencidos;
   fora dela, `enrich --all`.
@@ -242,6 +277,6 @@ Percentis mudam todo ano (o CiteScore sai em junho).
 2. Dado ausente = "não disponível". Proibido estimar percentil, APC, ISSN.
 3. Percentil pelo Scimago é aproximação do CiteScore — sempre dito; a
    Web of Science não é consultada.
-4. `import-extraction` rejeita trecho que não seja substring do snapshot.
+4. `import-extraction` rejeita trecho que não seja substring do snapshot e guarda o trecho aceito.
 5. Chance de aceite: "estimativa qualitativa, não probabilidade".
 6. Periódico incerto ou não consolidado é **sinalizado, nunca escondido**.
