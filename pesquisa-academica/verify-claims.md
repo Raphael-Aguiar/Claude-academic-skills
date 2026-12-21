@@ -41,7 +41,7 @@ Após executar a Camada 1, o Claude Code:
 1. **Ler** o `.claims-data.json`
 2. **Priorizar** claims por risco: CRITICAL > HIGH > MATH_ERROR > MEDIUM
 3. **Para cada claim de risco alto:**
-   a. Ler o full text da ref (via Read se MD disponível em pipeline/refs/)
+   a. Ler o full text da ref na página do Memex que o relatório indica (`ssh hostinger cat ~/Wiki/Memex/<página>.md`), só a seção do texto original; sem página no Memex, o MD de pipeline/refs/
    b. Se ref OA sem full text extraído: usar WebFetch no DOI
    c. Avaliar semanticamente se o claim é suportado pela referência
    d. Emitir veredicto: `CONFIRMADO` / `DISCREPÂNCIA` / `FABRICADO`

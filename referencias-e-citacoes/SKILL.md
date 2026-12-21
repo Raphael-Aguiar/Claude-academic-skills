@@ -155,8 +155,9 @@ python -m tools verify-claims "Projeto/capitulo.md" --project "Projeto"
 
 ### Detalhes técnicos
 
-- Hierarquia de resolução: pipeline/refs → PMC full text → PubMed abstract → CrossRef abstract
-- Cache em `.refs-cache.json` (reutilizado entre execuções)
+- Hierarquia de resolução: página da referência no Memex (texto inteiro) → pipeline/refs → PMC full text → página do Memex só com o resumo → PubMed abstract → CrossRef abstract
+- As páginas do Memex vêm da página-mapa do projeto, registrada em `~/bin/escrita-tooling/projetos_memex.json`; o relatório traz o nome e o link de cada página lida
+- Cache em `.refs-cache.json` (reutilizado entre execuções; o texto do Memex não entra nele, é lido a cada vez)
 - Variantes numéricas PT↔EN (vírgula decimal, mil/billion, moeda)
 - Detecção de erros matemáticos (valores absolutos + percentagem derivada)
 - Skill interativa: `~/bin/escrita-tooling/skills/pesquisa-academica/verify-claims.md`

@@ -21,7 +21,7 @@ Extrair fatos verificados das referências ANTES de escrever, criando um registr
 
 ## Pré-requisitos
 
-- Referências já resolvidas (pipeline/refs/*.md ou acessíveis via PubMed/CrossRef)
+- Referências já resolvidas (página no Memex, pela página-mapa do projeto em `~/bin/escrita-tooling/projetos_memex.json`; pipeline/refs/*.md; ou acessíveis via PubMed/CrossRef)
 - `source .venv/bin/activate`
 
 
@@ -35,7 +35,7 @@ python -m tools extract-facts "Projeto" --refs 11-17
 ```
 
 O que faz:
-1. Resolve conteúdo das refs (reutiliza cache de .refs-cache.json)
+1. Resolve conteúdo das refs (texto da página do Memex; para as que não estão lá, as outras fontes, com o cache de .refs-cache.json)
 2. Extrai números automaticamente via regex (filtrando ruído: DOIs, anos, citation brackets)
 3. Classifica cada número: percentagem, valor monetário, contagem, métrica
 4. Gera `.facts-candidates.md` com candidatos para revisão
@@ -54,7 +54,7 @@ Processar uma ref por vez para resiliência a compressão de contexto.
 Para cada ref no `.facts-candidates.md`:
 
 1. **Ler** os candidatos quantitativos daquela ref
-2. **Ler** o `pipeline/refs/*.md` correspondente se necessário
+2. **Ler** o texto original na página do Memex (ou o `pipeline/refs/*.md`, se a referência não está no Memex) se necessário
 3. **Aceitar, rejeitar ou ajustar** cada candidato quantitativo:
    - Aceitar: o número é relevante e está correto
    - Rejeitar: o número é irrelevante (page number, sample size sem contexto, etc.)
