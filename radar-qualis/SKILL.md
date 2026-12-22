@@ -124,7 +124,6 @@ junho.)
 | Coleta de APIs + consolidação | **nenhum LLM** | `recommend`/`enrich` (Python) |
 | Extração das instruções aos autores | **Sonnet** (lotes de ~50 revistas) ou Antigravity | `extracao_instrucoes.md`, conferida por substring |
 | Julgamento final de fit | **modelo da sessão** (Fable/Opus) | 1 análise sobre ≤12 finalistas |
-| Re-varredura em massa (opcional) | Ollama local | `tools/journals/llm.py` |
 
 ## Fluxo
 
