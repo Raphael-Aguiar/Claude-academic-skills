@@ -56,6 +56,14 @@ Antes de inserir qualquer referência no texto canônico, verificar:
 | 7 | **Preprint?** | Se for, procurar a versão publicada e citar essa; não havendo, identificar como preprint na lista e no texto (regra em `pesquisa-academica`) | Sim |
 | 8 | **O que foi lido?** | Nível de leitura registrado (`pesquisa-academica/ficha-de-leitura.md`); afirmação central pede texto completo | Sim |
 
+**Conferência automática de uma lista pronta** (DOI, título, autores, preprint e revisão aberta), sem passar pelo pipeline:
+
+```bash
+python -m tools verify-refs "<arquivo.md>"
+```
+
+Só lê lista numerada (Vancouver); em ABNT ou APA o comando avisa e sai, e o checklist se faz à mão.
+
 ### 3.2 Cuidados especiais com referências de IA
 
 Referências sugeridas por modelos de linguagem (Perplexity, scite.ai, ChatGPT, Claude) **DEVEM ser verificadas individualmente** antes de inserção no texto. Riscos conhecidos e documentados:

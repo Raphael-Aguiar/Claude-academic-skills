@@ -16,13 +16,18 @@ Extrair fatos verificados das referências ANTES de escrever, criando um registr
 
 - **Após** coletar referências (pesquisa-academica ou pipeline)
 - **Antes** de escrever qualquer seção que cite dados das refs
-- Etapa 1.5 do workflow em ~/bin/escrita-tooling/CLAUDE.md (entre Pesquisa e Rascunho)
+- Etapa 1.5 do workflow em ~/bin/escrita-tooling/CLAUDE.md: depois da ficha de leitura (`ficha-de-leitura.md`) e antes da síntese (`sintese.md`)
 
 
 ## Pré-requisitos
 
 - Referências já resolvidas (página no Memex, pela página-mapa do projeto em `~/bin/escrita-tooling/projetos_memex.json`; pipeline/refs/*.md; ou acessíveis via PubMed/CrossRef)
+- Texto com lista de referências **numerada** (Vancouver), em `capitulo*.md` ou `artigo*.md` na pasta de trabalho do projeto: é dela que os comandos tiram o número e os dados de cada referência
 - `source .venv/bin/activate`
+
+### Projeto sem lista numerada (ABNT, APA, ou texto ainda não começado)
+
+Os comandos desta skill e o `verify-claims` não se aplicam. O número que o texto vai usar fica na ficha da referência, em "Números para o texto", com a citação literal e a página, tabela ou seção, copiado da fonte e nunca de memória. Onde as outras skills pedem número no Facts Registry, vale essa linha da ficha.
 
 
 ---
@@ -124,6 +129,8 @@ O que faz:
 5. Para derivados: calcula resultado e compara com valor afirmado
 6. Importa com dedup + status adequado
 7. Limpa .facts-pending.jsonl
+
+O `facts-status` mostra, em cada referência, a **fonte** de que os fatos saíram: texto completo, só resumo, página da web ou não registrada. É a origem do texto consultado pelo programa; o nível de leitura que vale para a escrita é o da ficha.
 
 **Output:** "32 fatos importados (28 verified, 3 context_supported, 1 rejected)"
 

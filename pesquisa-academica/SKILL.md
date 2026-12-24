@@ -2,7 +2,7 @@
 name: pesquisa-academica
 description: "Modalidade pesquisa-base: montar base de referências verificadas para subsidiar escrita (capítulo, artigo, texto didático). Produto intermediário, não final. Usa o pipeline automatizado em ~/bin/escrita-tooling/tools/."
 status: ativa
-version: 2.2
+version: 2.3
 date: 2026-12-24
 modality: pesquisa-base
 evidence: Validado pela auditoria de 288 referências do Cap. 16 Atheneu. Pipeline v2 corrige triagem, queries e outputs.
@@ -91,7 +91,7 @@ python -m tools extract-manual "Projeto"  # processar PDFs manuais
 | **T3** | Preprint (sem revisão por pares) | arXiv, medRxiv, SciELO Preprints, Research Square, SSRN | Sim, identificado como preprint no texto e na lista, e só se não houver versão publicada |
 | **T4** | Notícia, blog, site corporativo | healthtechs, YouTube, sites pessoais | **Não** — só como pista para a fonte primária |
 
-**Preprint:** o pipeline o reconhece pelo DOI, procura a versão publicada no CrossRef e limita a nota a Silver. Havendo versão publicada, leia e cite a publicada, depois de conferir que é o mesmo estudo. Não achar no CrossRef não prova que ela não existe: procure de novo antes de submeter. Endereço no arXiv ou no ResearchGate não diz se houve revisão; o que decide é o DOI e o periódico.
+**Preprint:** o pipeline o reconhece pelo DOI, procura a versão publicada no CrossRef e limita a nota a Silver. Havendo versão publicada, leia e cite a publicada, depois de conferir que é o mesmo estudo. Não achar no CrossRef não prova que ela não existe: procure de novo antes de submeter. Artigo de plataforma de revisão aberta (F1000Research e semelhantes) sem parecer registrado conta como preprint. Endereço no arXiv ou no ResearchGate não diz se houve revisão; o que decide é o DOI e o periódico.
 
 **Relevância:** 2 = diretamente relevante ao escopo; 1 = tangencial; 0 = off-topic.
 **Acessibilidade:** acessível (HTTP 200/navegador) · restrito (paywall, existe — via CAPES) · quebrado (404/timeout) · sem URL (exige busca manual).
@@ -100,10 +100,12 @@ python -m tools extract-manual "Projeto"  # processar PDFs manuais
 
 | Classe | Critério | Ação |
 |---|---|---|
-| 🥇 **Gold** | T1/T2 + relevância 2 + acessível | Usar prioritariamente |
-| 🥈 **Silver** | T1/T2 + relev. 1 + acessível, OU T3 + relev. 2 + acessível | Usar se necessário; contextualizar |
-| 🥉 **Bronze** | T3 + relev. 1, OU qualquer tier restrito | Reserva; buscar alternativa melhor |
+| 🥇 **Gold** | T1/T2 + relevância 2 | Usar prioritariamente |
+| 🥈 **Silver** | T1/T2 + relev. 1, OU T3 + relev. 2 (teto do preprint) | Usar se necessário; contextualizar |
+| 🥉 **Bronze** | T3 + relev. 1, OU verificação pendente (autores não confirmados ou divergentes) | Reserva; não citar antes de resolver a pendência |
 | ❌ **Descartar** | Relevância 0, OU T4, OU sem URL inverificável, OU quebrado | Não usar |
+
+Acesso restrito não rebaixa a nota: a referência vai para `to-obtain.md`, e sem o texto ela não sustenta afirmação central (`ficha-de-leitura.md`).
 
 **Meta de composição:** T1 ≥ 50%, T2 15-25%, T3 10-20%, T4 0%. Se a distribuição final tiver < 50% de T1, voltar à Trilha A e buscar mais artigos indexados.
 
@@ -125,15 +127,13 @@ Nunca no texto canônico. Para cada referência verificada:
 ### Ref [N] — Sobrenome et al. (Ano)
 - Título / Periódico v.X n.Y p.Z ano / DOI / PMID / URL canônica
 - Tier: T1|T2|T3 · Relevância: 2|1 · Classificação: Gold|Silver|Bronze
-- Publicação: revisado por pares | preprint (versão publicada: DOI ou "não localizada em <data>") | institucional | norma
-- Leitura: texto completo | só resumo | não lida (definições em `ficha-de-leitura.md`)
 - Data de verificação
 - Dados sustentados: [afirmações que esta ref sustenta]
 - Verificação de dados quantitativos: [número X confirmado no parágrafo Y / não encontrado]
 - Origem da descoberta: [PubMed / SciELO / Gemini(descoberta) / ...]
 ```
 
-Manter no topo do arquivo uma tabela-resumo: `# | Autor(es) | Ano | Tier | Relev. | Class. | Publicação | Leitura | DOI | Status`.
+Manter no topo do arquivo uma tabela-resumo: `# | Autor(es) | Ano | Tier | Relev. | Class. | DOI | Status`. O que foi lido e a situação de publicação ficam na ficha de leitura.
 
 ## Modos de operação por tipo de projeto
 

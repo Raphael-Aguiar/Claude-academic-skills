@@ -2,7 +2,7 @@
 name: sintese
 description: "Cruza as fichas de leitura de um projeto antes da redação: quadro comparativo, achados por tema, contradições, lacunas e consequências para o texto. Usar depois de fichar as referências e antes de escrever a seção, e sempre que entrar ou sair uma referência."
 status: ativa
-version: 1.0
+version: 1.1
 date: 2026-12-24
 ---
 
@@ -14,7 +14,7 @@ Decidir o que o conjunto das referências permite afirmar antes de escrever. Sem
 
 A síntese se organiza por tema, nunca por artigo.
 
-**Entrada:** `pipeline/fichas.md` (skill `ficha-de-leitura`) e o Facts Registry (`facts-status`).
+**Entrada:** `pipeline/fichas.md` (skill `ficha-de-leitura`) e o Facts Registry (`facts-status`), quando o projeto o usa.
 **Saída:** `pipeline/sintese.md`, na pasta de trabalho do projeto. É material de trabalho: vai ao Drive com `python -m tools enviar` e não vira página do Memex.
 
 Texto curto, com poucas referências (aula, relatório breve): bastam as seções 3, 4 e 6.
@@ -24,7 +24,7 @@ Texto curto, com poucas referências (aula, relatório breve): bastam as seçõe
 ```markdown
 # Síntese — <Projeto>
 
-Atualizada em <data>. <N> referências: <a> lidas no texto completo, <b> só no resumo; <c> preprints.
+Atualizada em <data>. <N> referências: <a> lidas no texto completo, <b> só no resumo, <c> não lidas (fora dos achados até serem obtidas: <quais>); <d> preprints.
 
 ## 1. Pergunta e alcance
 A pergunta do scope.yaml, o período e o que ficou de fora.
@@ -60,7 +60,7 @@ O quadro muda de colunas conforme o material: estudos empíricos pedem populaç�
 - **Procure a evidência contrária.** Antes de escrever "não há contradição", releia as fichas atrás de resultado nulo ou oposto e, se o achado é central, faça uma busca dirigida. Registre que procurou.
 - **Divergência não se resolve por média.** Diferença de resultado entre populações ou desfechos distintos é achado, não ruído.
 - **Lacuna só vai ao texto se a busca a sustenta.** "Não há estudos sobre X" exige ter procurado X; o `coverage-report.md` mostra eixo com poucas referências, o que pode ser falha da nossa busca.
-- **Toda linha remete a uma ficha, e todo número ao Facts Registry.** Conhecimento do modelo sobre o tema não entra como evidência.
+- **Toda linha remete a uma ficha, por autor e ano, e todo número ao Facts Registry ou, sem ele, à ficha** (regra em `extract-facts.md`). Conhecimento do modelo sobre o tema não entra como evidência.
 - **Achado central exige ao menos uma referência lida no texto completo** (regra em `ficha-de-leitura`). Se só há resumo ou preprint, isso aparece em "O que enfraquece" e na redação.
 
 ## Atualização
@@ -80,4 +80,4 @@ Entrou, saiu ou foi relida uma referência: reveja o quadro, os achados que ela 
 
 Mostre a Raphael só o que muda o argumento: os achados centrais, as contradições e como o texto as trata. O resto ele consulta no arquivo.
 
-*Estrutura adaptada do modelo de síntese de [Geek96/paper-research-skill](https://github.com/Geek96/paper-research-skill) (licença MIT).*
+*Estrutura adaptada do modelo de síntese de [Geek96/paper-research-skill](https://github.com/Geek96/paper-research-skill) (licença MIT, em `LICENCAS-DE-TERCEIROS.md`).*

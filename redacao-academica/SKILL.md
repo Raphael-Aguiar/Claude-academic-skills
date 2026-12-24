@@ -43,7 +43,7 @@ Correções contra os "tells" que o modelo produz por default:
 
 ## Integração com o Facts Registry
 
-- **Todo número citado no texto deve existir no `.facts-registry.json` do projeto** (percentuais, valores monetários, contagens, anos de dados, tamanhos de mercado).
+- **Todo número citado no texto deve existir no `.facts-registry.json` do projeto** (percentuais, valores monetários, contagens, anos de dados, tamanhos de mercado). Em projeto sem lista numerada (ABNT, APA), o registro é a linha "Números para o texto" da ficha (regra em `extract-facts.md`).
 - Antes de escrever uma seção: `python -m tools facts-status "Projeto" --section X` para obter o brief de fatos disponíveis.
 - Dado necessário mas ausente do registry → **não escrever de memória**: extrair primeiro com `extract-facts` (skill `~/bin/escrita-tooling/skills/pesquisa-academica/extract-facts.md`) ou omitir a afirmação quantitativa.
 - Nunca derivar números novos (somas, médias, "quase o dobro") sem que a derivação seja trivial e os operandos estejam no registry.
@@ -58,7 +58,7 @@ Correções contra os "tells" que o modelo produz por default:
 
 ## Checklist de saída (antes de entregar ao autor) — responder item a item
 
-1. Todos os números citados existem no `.facts-registry.json`? (conferir um a um)
+1. Todos os números citados existem no `.facts-registry.json` ou, sem ele, na ficha? (conferir um a um)
 2. Todas as citações estão no estilo do projeto e apontam para referências verificadas?
 3. Grep pelos anti-padrões da tabela acima — em especial muletas, resumos redundantes, negrito e em-dash?
 4. A extensão bate com a estimativa do SKILL.md do projeto para a seção?
