@@ -2,8 +2,8 @@
 name: redacao-academica
 description: "Princípios de redação acadêmica didática. Ler antes de redigir qualquer seção de texto, em qualquer projeto de ~/.local/state/escrita-tooling/projetos/. Complementa (nunca substitui) o SKILL.md do projeto."
 status: ativa
-version: 1.0
-date: 2026-07-10
+version: 1.1
+date: 2026-12-24
 ---
 
 # Redação Acadêmica
@@ -33,6 +33,14 @@ Correções contra os "tells" que o modelo produz por default:
 | Tríades adjetivas ("eficiente, escalável e sustentável") | Escolher o termo que importa; cortar os outros. |
 | Parágrafo-sanduíche (anuncia, diz, repete o que disse) | Dizer uma vez, bem. |
 
+## Partir da síntese
+
+- Antes de redigir, ler `pipeline/sintese.md` do projeto (skill `~/bin/escrita-tooling/skills/pesquisa-academica/sintese.md`); se não existe, fazê-la primeiro. A tese e os achados de cada seção saem da parte "Consequências para o texto".
+- Organizar o parágrafo pelo achado, não pelo autor: a afirmação primeiro, os estudos que a sustentam depois, com o desenho quando ele pesa. "Fulano achou X; Beltrano achou Y" é sinal de síntese que faltou.
+- Contradição registrada na síntese aparece no texto; omiti-la é escolher um lado sem avisar.
+- A força do verbo acompanha a evidência: estudo transversal "associa", não "causa"; ensaio teórico "argumenta", não "demonstra"; preprint se diz preprint.
+- A limitação que os autores admitem se atribui a eles; a crítica nossa se apresenta como nossa.
+
 ## Integração com o Facts Registry
 
 - **Todo número citado no texto deve existir no `.facts-registry.json` do projeto** (percentuais, valores monetários, contagens, anos de dados, tamanhos de mercado).
@@ -46,6 +54,7 @@ Correções contra os "tells" que o modelo produz por default:
 - **Nunca inserir referência não-verificada.** Toda referência passa antes pela skill `referencias-e-citacoes` (checklist 3.1) ou já consta verificada em `notas_pesquisa.md` / `pipeline/`.
 - Referências são acumulativas no projeto: a numeração continua de onde parou; não renumerar sem operação explícita.
 - Afirmação que precisa de fonte e não tem → marcar `[REF PENDENTE: descrição]` e listar na entrega, nunca inventar.
+- Afirmação central apoiada em referência lida só no resumo → atenuar, somar outra fonte ou marcar `[LEITURA PENDENTE: referência]` (níveis em `ficha-de-leitura.md`).
 
 ## Checklist de saída (antes de entregar ao autor) — responder item a item
 
@@ -53,12 +62,14 @@ Correções contra os "tells" que o modelo produz por default:
 2. Todas as citações estão no estilo do projeto e apontam para referências verificadas?
 3. Grep pelos anti-padrões da tabela acima — em especial muletas, resumos redundantes, negrito e em-dash?
 4. A extensão bate com a estimativa do SKILL.md do projeto para a seção?
-5. Há `[REF PENDENTE]` ou lacunas? Se sim, listar explicitamente na mensagem de entrega.
+5. Cada afirmação central tem ao menos uma referência lida no texto completo, e cada preprint está identificado como tal?
+6. As contradições da síntese que tocam a seção estão no texto?
+7. Há `[REF PENDENTE]`, `[LEITURA PENDENTE]` ou lacunas? Se sim, listar explicitamente na mensagem de entrega.
 
 ## Skills relacionadas
 
 | Skill | Quando |
 |---|---|
-| `pesquisa-academica` | Antes de redigir — montar a base de referências. |
+| `pesquisa-academica` | Antes de redigir — montar a base de referências, fichá-las e fazer a síntese. |
 | `referencias-e-citacoes` | Ao inserir/formatar/verificar qualquer referência. |
 | `formatacao-final` | Depois da aprovação — conversão para o formato de entrega. |

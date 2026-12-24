@@ -2,8 +2,8 @@
 name: pesquisa-academica
 description: "Modalidade pesquisa-base: montar base de referências verificadas para subsidiar escrita (capítulo, artigo, texto didático). Produto intermediário, não final. Usa o pipeline automatizado em ~/bin/escrita-tooling/tools/."
 status: ativa
-version: 2.1
-date: 2026-02-19
+version: 2.2
+date: 2026-12-24
 modality: pesquisa-base
 evidence: Validado pela auditoria de 288 referências do Cap. 16 Atheneu. Pipeline v2 corrige triagem, queries e outputs.
 ---
@@ -31,8 +31,9 @@ python -m tools run "Projeto"           # pipeline completo (10 etapas + extraç
 python -m tools status "Projeto"        # verificar resultado
 # revisar validation-list.md (~5-10 min); obter não-OA de to-obtain.md
 python -m tools extract-manual "Projeto"  # processar PDFs manuais
-# enriquecer refs com resumos: /enrich-refs (Claude Code interativo)
 ```
+
+**Depois do pipeline, antes de escrever:** fichar as referências que vão sustentar o texto (`ficha-de-leitura.md`), extrair os fatos (`extract-facts.md`) e cruzar tudo na síntese (`sintese.md`), as três nesta pasta. O pipeline garante que a referência existe; só a leitura diz o que ela sustenta.
 
 **Perguntas que o scope.yaml deve coletar ao iniciar um projeto:** (1) pergunta de pesquisa; (2) eixos de pesquisa (3-8 subtemas/dimensões); (3) keywords por eixo + sinônimos; (4) exclusões explícitas (temas fora do escopo); (5) acesso institucional (CAPES/ProBE/assinatura — artigos indispensáveis não-OA serão listados para providenciar); (6) meta de refs (default 40 para pesquisa-base).
 
@@ -87,7 +88,10 @@ python -m tools extract-manual "Projeto"  # processar PDFs manuais
 | **T1** | Periódico revisado por pares, indexado | PubMed, SciELO, Scopus, IEEE | Sim, sem ressalva |
 | **T2** | Fonte institucional de referência | OMS, DATASUS, ANS, CETIC.br, HIMSS | Sim, sem ressalva |
 | **T3** | Relatório técnico/especializado | PwC, McKinsey, ANAHP | Sim, como "relatório técnico" com nota |
+| **T3** | Preprint (sem revisão por pares) | arXiv, medRxiv, SciELO Preprints, Research Square, SSRN | Sim, identificado como preprint no texto e na lista, e só se não houver versão publicada |
 | **T4** | Notícia, blog, site corporativo | healthtechs, YouTube, sites pessoais | **Não** — só como pista para a fonte primária |
+
+**Preprint:** o pipeline o reconhece pelo DOI, procura a versão publicada no CrossRef e limita a nota a Silver. Havendo versão publicada, leia e cite a publicada, depois de conferir que é o mesmo estudo. Não achar no CrossRef não prova que ela não existe: procure de novo antes de submeter. Endereço no arXiv ou no ResearchGate não diz se houve revisão; o que decide é o DOI e o periódico.
 
 **Relevância:** 2 = diretamente relevante ao escopo; 1 = tangencial; 0 = off-topic.
 **Acessibilidade:** acessível (HTTP 200/navegador) · restrito (paywall, existe — via CAPES) · quebrado (404/timeout) · sem URL (exige busca manual).
@@ -121,13 +125,15 @@ Nunca no texto canônico. Para cada referência verificada:
 ### Ref [N] — Sobrenome et al. (Ano)
 - Título / Periódico v.X n.Y p.Z ano / DOI / PMID / URL canônica
 - Tier: T1|T2|T3 · Relevância: 2|1 · Classificação: Gold|Silver|Bronze
+- Publicação: revisado por pares | preprint (versão publicada: DOI ou "não localizada em <data>") | institucional | norma
+- Leitura: texto completo | só resumo | não lida (definições em `ficha-de-leitura.md`)
 - Data de verificação
 - Dados sustentados: [afirmações que esta ref sustenta]
 - Verificação de dados quantitativos: [número X confirmado no parágrafo Y / não encontrado]
 - Origem da descoberta: [PubMed / SciELO / Gemini(descoberta) / ...]
 ```
 
-Manter no topo do arquivo uma tabela-resumo: `# | Autor(es) | Ano | Tier | Relev. | Class. | DOI | Status`.
+Manter no topo do arquivo uma tabela-resumo: `# | Autor(es) | Ano | Tier | Relev. | Class. | Publicação | Leitura | DOI | Status`.
 
 ## Modos de operação por tipo de projeto
 
@@ -159,7 +165,7 @@ O rigor varia conforme a produção:
 
 ## Extract Facts — camada preventiva
 
-Após coletar referências e **antes de escrever**, extrair fatos verificados das refs para o Facts Registry (previne dados fabricados e derivações erradas). Skill: `~/bin/escrita-tooling/skills/pesquisa-academica/extract-facts.md`.
+Depois das fichas e **antes da síntese**, extrair fatos verificados das refs para o Facts Registry (previne dados fabricados e derivações erradas). Skill: `~/bin/escrita-tooling/skills/pesquisa-academica/extract-facts.md`.
 
 ```bash
 python -m tools extract-facts "Projeto" --refs 11-17   # extrair candidatos → Claude escreve .facts-pending.jsonl
@@ -175,4 +181,4 @@ python -m tools facts-status "Projeto" --section 16.3   # brief para escrita
 
 ## Roadmap (aberto)
 
-Integração com o Index (acervo na VPS) para reusar materiais já classificados; template de fichamento por artigo; integração Zotero via Better BibTeX.
+Integração com o Index (acervo na VPS) para reusar materiais já classificados; integração Zotero via Better BibTeX.

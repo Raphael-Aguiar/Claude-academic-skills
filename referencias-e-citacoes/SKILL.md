@@ -53,6 +53,8 @@ Antes de inserir qualquer referência no texto canônico, verificar:
 | 4 | **Procedência documentada?** | Referência registrada em `notas_pesquisa.md` com URL, DOI e data de verificação | Sim |
 | 5 | **Autores verificados?** | Confirmar que os autores listados são os autores reais do artigo/documento | Sim |
 | 6 | **Metadados conferidos?** | Volume, issue, páginas, ano — conferir com a fonte primária | Sim |
+| 7 | **Preprint?** | Se for, procurar a versão publicada e citar essa; não havendo, identificar como preprint na lista e no texto (regra em `pesquisa-academica`) | Sim |
+| 8 | **O que foi lido?** | Nível de leitura registrado (`pesquisa-academica/ficha-de-leitura.md`); afirmação central pede texto completo | Sim |
 
 ### 3.2 Cuidados especiais com referências de IA
 
@@ -107,6 +109,7 @@ Referências sugeridas por modelos de linguagem (Perplexity, scite.ai, ChatGPT, 
 **Antes de submeter o capítulo/artigo final:**
 - Re-verificar todos os links (URLs podem quebrar em semanas)
 - Priorizar DOIs como âncora estável (DOIs > URLs de sites)
+- Procurar de novo a versão publicada de cada preprint citado
 - Para URLs governamentais (DATASUS, ANS, Planalto): verificar com atenção redobrada
 
 **Classificação de risco de link rot:**
